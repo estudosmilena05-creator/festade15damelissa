@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>15 Anos - Melissa</title>
+    <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/128/3196/3196031.png">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,400&family=Great+Vibes&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #140B24;
+            color: #FDF8F5;
+            overflow: hidden;
+            height: 100dvh;
+            width: 100vw;
+        }
+
+        .cena {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+
+        .cena.ativa {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .bg-tela {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            z-index: 0;
+        }
+
+        #bg-envelope {
+            background-image: url('torre.jpg'), radial-gradient(circle, #3B235A 0%, #140B24 100%);
+        }
+
+        #bg-convite {
+            background-image: url('fundo.jpg'), radial-gradient(ellipse at bottom, #3B235A 0%, #140B24 70%, #090512 100%);
+        }
+
+        .filtro-escuro {
+            position: fixed;
+            inset: 0;
+            background: rgba(14, 8, 28, 0.45);
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* CENA 1: ENVELOPE */
+        #cena-envelope { z-index: 30; padding: 20px; }
+
+        .envelope-classico {
+            position: relative;
+            width: 90vw;
+            max-width: 340px;
+            height: 215px;
+            background-color: #7D5BA6;
+            border-radius: 8px;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.75);
+            perspective: 1000px;
+            z-index: 2;
+        }
+
+        .envelope-frente {
+            position: absolute;
+            inset: 0;
+            border-radius: 8px;
+            background: linear-gradient(180deg, #8967B3 0%, #6D4C94 100%);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+        }
+
+        .aba-triangular {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 128px;
+            background: linear-gradient(180deg, #9B7AC4 0%, #7F5EA8 100%);
+            clip-path: polygon(0 0, 100% 0, 50% 100%);
+            border-radius: 8px 8px 0 0;
+            transform-origin: top center;
+            transition: transform 0.8s ease;
+            z-index: 3;
+        }
+
+        .envelope-classico.aberto .aba-triangular { transform: rotateX(180deg); }
+
+        .botao-selo {
+            position: absolute;
+            top: 120px;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            z-index: 4;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+
+        .botao-selo:hover { transform: translate(-50%, -50%) scale(1.1); }
+
+        .imagem-selo {
+            width: 76px;
+            height: 76px;
+            object-fit: contain;
+            border-radius: 50%;
+            filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.6));
+        }
+
+        .envelope-classico.aberto .botao-selo { opacity: 0; pointer-events: none; }
+
+        /* CENA 2: VÍDEO */
+        #cena-video { background-color: #000; z-index: 20; }
+        .video-tela { width: 100%; height: 100%; object-fit: contain; }
+
+        .btn-pular {
+            position: fixed;
+            bottom: 24px;
+            right: 20px;
+            z-index: 25;
+            background: rgba(20, 12, 36, 0.85);
+            border: 1px solid #E5A93B;
+            color: #FFCF70;
+            padding: 10px 18px;
+            border-radius: 25px;
+            font-size: 0.78rem;
+            cursor: pointer;
+        }
+
+        /* CENA 3: CONVITE */
+        #cena-convite { z-index: 10; padding: 12px; }
+
+        .ceu-lanternas {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .lanterna-real {
+            position: absolute;
+            bottom: -60px;
+            border-radius: 6px 6px 3px 3px;
+            background: linear-gradient(180deg, rgba(255, 168, 52, 0.85) 0%, rgba(255, 214, 102, 0.95) 55%, #FFFDF0 90%);
+            border-bottom: 2px solid #8C4A19;
+            box-shadow: 0 0 18px 4px rgba(255, 179, 64, 0.55);
+            opacity: 0;
+            animation: flutuarSuave linear infinite;
+        }
+
+        @keyframes flutuarSuave {
+            0% { transform: translateY(0) translateX(0); opacity: 0; }
+            15% { opacity: 0.9; }
+            50% { transform: translateY(-55vh) translateX(12px); }
+            85% { opacity: 0.85; }
+            100% { transform: translateY(-115vh) translateX(-10px); opacity: 0; }
+        }
+
+        .convite-arco {
+            background: linear-gradient(180deg, rgba(42, 25, 66, 0.82) 0%, rgba(18, 10, 32, 0.92) 100%);
+            border: 2px solid #E5A93B;
+            border-radius: 190px 190px 20px 20px;
+            padding: 7px;
+            width: 94vw;
+            max-width: 375px;
+            max-height: 94dvh;
+            box-shadow: 0 0 35px rgba(229, 169, 59, 0.25), 0 20px 50px rgba(0, 0, 0, 0.85);
+            position: relative;
+            z-index: 3;
+            backdrop-filter: blur(6px);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .borda-interna {
+            border: 1px solid rgba(255, 207, 112, 0.45);
+            border-radius: 182px 182px 14px 14px;
+            padding: clamp(18px, 4vh, 28px) 16px clamp(14px, 3vh, 20px) 16px;
+            text-align: center;
+        }
+
+        .brasao-sol {
+            margin-bottom: 4px;
+            filter: drop-shadow(0 0 12px rgba(255, 207, 112, 0.8));
+            animation: pulsarSol 4s infinite ease-in-out;
+        }
+
+        @keyframes pulsarSol {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.06); }
+        }
+
+        .subtitulo { font-size: clamp(0.62rem, 2.5vw, 0.7rem); letter-spacing: 1.5px; text-transform: uppercase; color: #D8C8EC; margin-bottom: 2px; }
+        .idade { font-family: 'Cinzel Decorative', serif; font-size: clamp(1.05rem, 4vw, 1.25rem); color: #E5A93B; letter-spacing: 4px; }
+        .nome-debutante { font-family: 'Great Vibes', cursive; font-size: clamp(3rem, 12vw, 3.8rem); font-weight: 400; color: #FFCF70; line-height: 1.05; margin: 2px 0 6px 0; text-shadow: 0 4px 15px rgba(229, 169, 59, 0.4); }
+        .frase-efeito { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: clamp(0.95rem, 3.5vw, 1.05rem); color: #F3EAFB; line-height: 1.3; }
+        .divisor-ornamento { color: #E5A93B; font-size: 0.75rem; letter-spacing: 8px; margin: 8px 0; }
+        .dia-semana { font-size: 0.7rem; letter-spacing: 3px; color: #D8C8EC; margin-bottom: 3px; }
+
+        .data-destaque { display: flex; justify-content: center; align-items: center; gap: 12px; margin-bottom: 4px; }
+        .data-destaque span { border-top: 1px solid #E5A93B; border-bottom: 1px solid #E5A93B; padding: 3px 9px; font-size: 0.75rem; letter-spacing: 2px; color: #FFCF70; }
+        .data-destaque strong { font-family: 'Cormorant Garamond', serif; font-size: clamp(2rem, 8vw, 2.4rem); color: #FFFFFF; line-height: 1; }
+
+        .horario { font-size: 0.85rem; color: #FFCF70; margin-bottom: 6px; }
+        .local { font-size: 0.76rem; line-height: 1.35; color: #E2D6F3; margin-bottom: 12px; }
+
+        .botoes-acao { display: flex; justify-content: space-around; align-items: center; gap: 6px; padding-top: 10px; border-top: 1px solid rgba(229, 169, 59, 0.25); }
+        .item-botao { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+
+        .btn-redondo {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(229, 169, 59, 0.25), rgba(130, 88, 173, 0.35));
+            border: 1.5px solid #E5A93B;
+            color: #FFCF70;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: transform 0.25s ease, background 0.25s ease;
+        }
+
+        .btn-redondo:hover { transform: translateY(-2px) scale(1.05); background: #E5A93B; color: #1A0F2E; }
+        .item-botao span { font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.5px; color: #EADCF8; }
+
+        /* MODAIS */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(9, 5, 18, 0.88);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            z-index: 60;
+        }
+
+        .modal-overlay.escondido { display: none; }
+
+        .modal-box {
+            background: #231538;
+            border: 1.5px solid #E5A93B;
+            border-radius: 16px;
+            padding: 24px 20px;
+            max-width: 360px;
+            width: 100%;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.8);
+        }
+
+        .fechar-modal { position: absolute; top: 12px; right: 14px; background: none; border: none; color: #D8C8EC; font-size: 1.2rem; cursor: pointer; }
+        .modal-box h3 { font-family: 'Cinzel Decorative', serif; color: #FFCF70; margin-bottom: 8px; }
+        .modal-desc { font-size: 0.82rem; color: #E2D6F3; margin-bottom: 14px; line-height: 1.45; }
+
+        .foto-pascal {
+            width: 130px;
+            height: 130px;
+            object-fit: contain;
+            margin: 6px auto 12px auto;
+            display: block;
+            filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.6));
+            animation: flutuarPascal 3s ease-in-out infinite;
+        }
+
+        @keyframes flutuarPascal {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+
+        #form-rsvp { display: flex; flex-direction: column; gap: 10px; }
+        #form-rsvp input, #form-rsvp select {
+            padding: 11px;
+            border-radius: 8px;
+            border: 1px solid rgba(229, 169, 59, 0.5);
+            background: rgba(15, 9, 26, 0.85);
+            color: #FFF;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.85rem;
+        }
+
+        .btn-confirmar-envio {
+            display: block;
+            width: 100%;
+            background: linear-gradient(90deg, #D4A238, #F5D06B);
+            color: #1A0F2E;
+            font-weight: 600;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 0.85rem;
+            margin-top: 4px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- CENA 1: TORRE NO FUNDO + ENVELOPE + SEU SELO -->
+    <section id="cena-envelope" class="cena ativa">
+        <div id="bg-envelope" class="bg-tela"></div>
+        <div class="filtro-escuro"></div>
+
+        <div class="envelope-classico" id="envelope">
+            <div class="envelope-frente"></div>
+            <div class="aba-triangular"></div>
+            <button type="button" id="btn-selo" class="botao-selo" aria-label="Abrir convite">
+                <img src="selo.png" onerror="this.src='https://cdn-icons-png.flaticon.com/128/3196/3196031.png'" alt="Selo" class="imagem-selo">
+            </button>
+        </div>
+    </section>
+
+    <!-- CENA 2: VÍDEO LOCAL (PROCURA LANTERNAS.WEBM OU LANTERNAS.MP4 NA PASTA) -->
+    <section id="cena-video" class="cena">
+        <video id="video-local" class="video-tela" playsinline webkit-playsinline preload="auto">
+            <source src="lanternas.webm" type="video/webm">
+            <source src="lanternas.mp4" type="video/mp4">
+        </video>
+        <button type="button" id="btn-som" class="btn-pular" style="left: 20px; right: auto; display: none;">🔊 Ligar Som</button>
+        <button type="button" id="btn-pular" class="btn-pular">Abrir Convite ✦</button>
+    </section>
+
+    <!-- CENA 3: CONVITE DA MELISSA -->
+    <section id="cena-convite" class="cena">
+        <div id="bg-convite" class="bg-tela"></div>
+        <div class="filtro-escuro"></div>
+        <div class="ceu-lanternas" id="ceu-lanternas"></div>
+
+        <main class="convite-arco">
+            <div class="borda-interna">
+                <div class="brasao-sol">
+                    <svg width="48" height="48" viewBox="0 0 100 100" fill="none">
+                        <circle cx="50" cy="50" r="16" stroke="#FFCF70" stroke-width="2.5"/>
+                        <circle cx="50" cy="50" r="10" fill="#E5A93B" fill-opacity="0.3"/>
+                        <path d="M50 8L54 26L50 22L46 26L50 8Z" fill="#FFCF70"/>
+                        <path d="M50 92L54 74L50 78L46 74L50 92Z" fill="#FFCF70"/>
+                        <path d="M8 50L26 46L22 50L26 54L8 50Z" fill="#FFCF70"/>
+                        <path d="M92 50L74 46L78 50L74 54L92 50Z" fill="#FFCF70"/>
+                        <path d="M20 20L34 29L29 29L29 34L20 20Z" fill="#FFCF70"/>
+                        <path d="M80 80L66 71L71 71L71 66L80 80Z" fill="#FFCF70"/>
+                        <path d="M80 20L71 34L71 29L66 29L80 20Z" fill="#FFCF70"/>
+                        <path d="M20 80L29 66L29 71L34 71L20 80Z" fill="#FFCF70"/>
+                    </svg>
+                </div>
+
+                <p class="subtitulo">Com muito carinho te convido para</p>
+                <h2 class="idade">15 Anos</h2>
+                <h1 class="nome-debutante">Melissa</h1>
+
+                <p class="frase-efeito">
+                    "Vejo enfim a luz brilhar<br>Já passou o nevoeiro"
+                </p>
+
+                <div class="divisor-ornamento">✦ ❖ ✦</div>
+
+                <div class="info-evento">
+                    <p class="dia-semana">SÁBADO</p>
+                    <div class="data-destaque">
+                        <span>ABR</span>
+                        <strong>10</strong>
+                        <span>2027</span>
+                    </div>
+                    <p class="horario">Às 20h00</p>
+                    <p class="local">
+                        <strong>Paris Eventos</strong><br>
+                        R. José do Carmo Sanches - Alto dos Morros, Votorantim — SP
+                    </p>
+                </div>
+
+                <!-- 4 BOTÕES REDONDOS -->
+                <div class="botoes-acao">
+                    <div class="item-botao">
+                        <button type="button" id="btn-abrir-rsvp" class="btn-redondo" aria-label="Confirmar">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+                        </button>
+                        <span>Confirmar</span>
+                    </div>
+
+                    <div class="item-botao">
+                        <button type="button" id="btn-local" class="btn-redondo" aria-label="Local">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                        </button>
+                        <span>Local</span>
+                    </div>
+
+                    <div class="item-botao">
+                        <button type="button" id="btn-presentes" class="btn-redondo" aria-label="Presentes">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+                        </button>
+                        <span>Presentes</span>
+                    </div>
+
+                    <div class="item-botao">
+                        <button type="button" id="btn-traje" class="btn-redondo" aria-label="Traje">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                        </button>
+                        <span>Traje</span>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </section>
+
+    <!-- JANELA 1: CONFIRMAÇÃO (WHATSAPP) -->
+    <div id="modal-rsvp" class="modal-overlay escondido">
+        <div class="modal-box">
+            <button type="button" id="btn-fechar-modal" class="fechar-modal">✕</button>
+            <h3>Confirmar Presença</h3>
+            <p class="modal-desc">Preencha para enviar sua confirmação diretamente no WhatsApp:</p>
+            
+            <form id="form-rsvp">
+                <input type="text" id="nome-convidado" placeholder="Seu Nome Completo" required>
+                <select id="qtd-acompanhantes">
+                    <option value="Somente eu (1 pessoa)">Somente eu (1 pessoa)</option>
+                    <option value="Eu + 1 acompanhante (2 pessoas)">Eu + 1 acompanhante (2 pessoas)</option>
+                    <option value="Eu + 2 acompanhantes (3 pessoas)">Eu + 2 acompanhantes (3 pessoas)</option>
+                    <option value="Eu + 3 acompanhantes (4 pessoas)">Eu + 3 acompanhantes (4 pessoas)</option>
+                    <option value="Eu + 4 acompanhantes (5 pessoas)">Eu + 4 acompanhantes (5 pessoas)</option>
+                    <option value="Família completa (6 ou mais pessoas)">Família completa (6 ou mais pessoas)</option>
+                </select>
+                <input type="text" id="nomes-acompanhantes" placeholder="Nomes dos acompanhantes (opcional)">
+                <button type="submit" class="btn-confirmar-envio">Enviar no WhatsApp</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- JANELA 2: MAPA DIRETO NA TELA -->
+    <div id="modal-mapa" class="modal-overlay escondido">
+        <div class="modal-box">
+            <button type="button" id="btn-fechar-mapa" class="fechar-modal">✕</button>
+            <h3>Localização</h3>
+            <p class="modal-desc" id="texto-endereco-mapa"></p>
+            <div style="width:100%; margin-bottom:12px; border-radius:10px; overflow:hidden; border:1px solid #E5A93B;">
+                <iframe id="iframe-mapa" width="100%" height="230" style="border:0; display:block;" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+            </div>
+            <a id="btn-abrir-gps" href="#" target="_blank" class="btn-confirmar-envio">Abrir no Google Maps</a>
+        </div>
+    </div>
+
+    <!-- JANELA 3: TRAJE COM O PASCAL -->
+    <div id="modal-traje" class="modal-overlay escondido">
+        <div class="modal-box">
+            <button type="button" id="btn-fechar-traje" class="fechar-modal">✕</button>
+            <h3>Sugestão de Traje</h3>
+            <img src="pascal.png" onerror="this.src='pascal.jpg'" alt="Pascal" class="foto-pascal">
+            <p class="modal-desc">
+                <strong>Traje Esporte Fino ✨</strong><br>
+                O Pascal avisa: venha confortável e elegante para aproveitar cada momento dessa noite mágica!
+            </p>
+            <button type="button" id="btn-ok-traje" class="btn-confirmar-envio">Entendido!</button>
+        </div>
+    </div>
+
+    <script>
+        const CONFIG = {
+            whatsapp: "5515988315377",
+            enderecoMapa: "Paris Eventos — R. José do Carmo Sanches, Alto dos Morros, Votorantim - SP",
+            mapaEmbedUrl: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3658.2434988876034!2d-47.42402302388503!3d-23.52374296021304!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x94cf6119dcc5248f%3A0xd8a723d77c8cb55e!2sParis%20Eventos!5e0!3m2!1spt-BR!2sbr!4v1795880714646!5m2!1spt-BR!2sbr",
+            linkGpsExterno: "https://maps.app.goo.gl/Boho9WX1nUypxswM7",
+            linkPresentes: "https://quinze-anos-ba8l.listaideal.com.br/pt"
+        };
+
+        // 1. ENVELOPE -> VÍDEO -> CONVITE
+        const cenaEnvelope = document.getElementById('cena-envelope');
+        const cenaVideo = document.getElementById('cena-video');
+        const cenaConvite = document.getElementById('cena-convite');
+        const envelope = document.getElementById('envelope');
+        const videoLocal = document.getElementById('video-local');
+        const btnSom = document.getElementById('btn-som');
+
+        function irParaConvite() {
+            videoLocal.pause();
+            cenaVideo.classList.remove('ativa');
+            cenaConvite.classList.add('ativa');
+        }
+
+        btnSom.addEventListener('click', () => {
+            videoLocal.muted = false;
+            btnSom.style.display = 'none';
+        });
+
+        document.getElementById('btn-selo').addEventListener('click', () => {
+            envelope.classList.add('aberto');
+            
+            videoLocal.muted = false;
+            videoLocal.currentTime = 0;
+            const tentativaPlay = videoLocal.play();
+            
+            if (tentativaPlay !== undefined) {
+                tentativaPlay.catch(() => {
+                    videoLocal.muted = true;
+                    btnSom.style.display = 'block';
+                    videoLocal.play().catch(() => {});
+                });
+            }
+
+            setTimeout(() => {
+                cenaEnvelope.classList.remove('ativa');
+                cenaVideo.classList.add('ativa');
+                videoLocal.onended = irParaConvite;
+            }, 850);
+        });
+
+        document.getElementById('btn-pular').addEventListener('click', irParaConvite);
+
+        // 2. MAPA E PRESENTES
+        document.getElementById('btn-local').addEventListener('click', () => {
+            document.getElementById('iframe-mapa').src = CONFIG.mapaEmbedUrl;
+            document.getElementById('texto-endereco-mapa').textContent = CONFIG.enderecoMapa;
+            document.getElementById('btn-abrir-gps').href = CONFIG.linkGpsExterno;
+            document.getElementById('modal-mapa').classList.remove('escondido');
+        });
+
+        document.getElementById('btn-fechar-mapa').addEventListener('click', () => {
+            document.getElementById('modal-mapa').classList.add('escondido');
+        });
+
+        document.getElementById('btn-presentes').addEventListener('click', () => {
+            window.open(CONFIG.linkPresentes, '_blank');
+        });
+
+        // 3. TRAJE COM O PASCAL
+        const modalTraje = document.getElementById('modal-traje');
+        document.getElementById('btn-traje').addEventListener('click', () => modalTraje.classList.remove('escondido'));
+        document.getElementById('btn-fechar-traje').addEventListener('click', () => modalTraje.classList.add('escondido'));
+        document.getElementById('btn-ok-traje').addEventListener('click', () => modalTraje.classList.add('escondido'));
+
+        // 4. WHATSAPP
+        const modalRsvp = document.getElementById('modal-rsvp');
+        document.getElementById('btn-abrir-rsvp').addEventListener('click', () => modalRsvp.classList.remove('escondido'));
+        document.getElementById('btn-fechar-modal').addEventListener('click', () => modalRsvp.classList.add('escondido'));
+
+        document.getElementById('form-rsvp').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const nome = document.getElementById('nome-convidado').value.trim();
+            const qtd = document.getElementById('qtd-acompanhantes').value;
+            const extras = document.getElementById('nomes-acompanhantes').value.trim();
+
+            let msg = `Olá! ✨ Confirmo minha presença nos *15 Anos da Melissa*!\n\n*Nome:* ${nome}\n*Quantidade:* ${qtd}`;
+            if (extras) msg += `\n*Acompanhantes:* ${extras}`;
+
+            const numeroLimpo = CONFIG.whatsapp.replace(/\D/g, '');
+            const urlWhats = `https://wa.me/${numeroLimpo}?text=${encodeURIComponent(msg)}`;
+            
+            const a = document.createElement('a');
+            a.href = urlWhats;
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+
+            modalRsvp.classList.add('escondido');
+            this.reset();
+        });
+
+        // 5. LANTERNAS FLUTUANTES
+        const ceu = document.getElementById('ceu-lanternas');
+        for (let i = 0; i < 16; i++) {
+            const l = document.createElement('div');
+            l.className = 'lanterna-real';
+            const p = Math.random();
+            const w = 8 + p * 11;
+            l.style.width = `${w}px`;
+            l.style.height = `${w * 1.45}px`;
+            l.style.left = `${Math.random() * 96}%`;
+            l.style.animationDuration = `${18 - p * 7}s`;
+            l.style.animationDelay = `${Math.random() * 12}s`;
+            ceu.appendChild(l);
+        }
+    </script>
+</body>
+</html>
